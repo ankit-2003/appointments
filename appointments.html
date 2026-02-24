@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindBridge — Appointments</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface2: #f0f2f8;
+    --border: #e4e8f0;
+    --border2: #d0d6e8;
+    --indigo: #4f63d2;
+    --indigo-light: #eef0fd;
+    --indigo-mid: rgba(79,99,210,0.15);
+    --teal: #0ea5a0;
+    --teal-light: #e6f7f7;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --rose: #e5445a;
+    --rose-light: #fef2f2;
+    --violet: #7c3aed;
+    --violet-light: #f5f0ff;
+    --sky: #0284c7;
+    --sky-light: #e0f2fe;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --text: #1a1f36;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 228px; min-height: 100vh;
+    background: var(--surface); border-right: 1px solid var(--border);
+    position: fixed; top:0; left:0;
+    display: flex; flex-direction: column;
+    z-index: 100; box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+  }
+  .logo { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+  .logo-mark { font-family: 'Lora', serif; font-size: 21px; font-weight: 700; color: var(--indigo); }
+  .logo-mark span { color: var(--teal); }
+  .logo-sub { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+  .nav-section { padding: 10px 12px 0; }
+  .nav-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 10px 8px 5px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: all 0.18s;
+    color: var(--text-muted); font-size: 13.5px; font-weight: 500; margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--rose); color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; }
+  .nav-badge-blue { margin-left: auto; background: var(--indigo); color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; }
+  .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface2); }
+  .counsellor-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), var(--teal)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .c-name { font-size: 13px; font-weight: 600; }
+  .c-status { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--teal); font-weight: 600; margin-top: 1px; }
+  .c-status::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--teal); }
+
+  /* ── MAIN ── */
+  .main { margin-left: 228px; flex: 1; max-width: calc(100vw - 228px); }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: var(--shadow);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-header-left h1 {
+    font-family: 'Lora', serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .page-header-left p { color: var(--text-muted); font-size: 13px; margin-top: 2px; font-weight: 500; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; font-family: 'Inter', sans-serif; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--indigo); color: #fff; }
+  .btn-primary:hover { background: #3a50c5; box-shadow: 0 4px 12px rgba(79,99,210,0.35); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--indigo); color: var(--indigo); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon { width: 36px; height: 36px; padding: 0; justify-content: center; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 0; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .strip-stat {
+    padding: 16px 20px; border-right: 1px solid var(--border);
+    text-align: center; cursor: pointer; transition: background 0.2s;
+  }
+  .strip-stat:last-child { border-right: none; }
+  .strip-stat:hover { background: var(--surface2); }
+  .strip-stat.active-filter { background: var(--indigo-light); }
+  .strip-val { font-family: 'Lora', serif; font-size: 26px; font-weight: 700; line-height: 1; }
+  .strip-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── BODY ── */
+  .page-body { padding: 24px 32px; }
+
+  /* ── FILTERS ROW ── */
+  .filters-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    flex: 1; min-width: 200px; max-width: 300px;
+    box-shadow: var(--shadow); transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--indigo); }
+  .search-box input {
+    border: none; background: transparent; font-family: 'Inter', sans-serif;
+    font-size: 13px; color: var(--text); outline: none; width: 100%;
+  }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-icon { color: var(--text-dim); font-size: 14px; }
+
+  .filter-select {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 12px;
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text);
+    cursor: pointer; outline: none; font-weight: 500;
+    box-shadow: var(--shadow); transition: border-color 0.2s;
+    appearance: none; padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .filter-select:focus { border-color: var(--indigo); }
+
+  /* view toggle */
+  .view-toggle { display: flex; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .view-btn {
+    padding: 7px 12px; background: var(--surface); cursor: pointer;
+    font-size: 15px; color: var(--text-muted); border: none; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .view-btn.active { background: var(--indigo-light); color: var(--indigo); }
+  .view-btn:hover:not(.active) { background: var(--surface2); }
+
+  /* ── MAIN LAYOUT ── */
+  .appointments-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  /* ── APPOINTMENT TABLE CARD ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* Table */
+  .appt-table { width: 100%; border-collapse: collapse; }
+  .appt-table thead tr { background: var(--surface2); border-bottom: 2px solid var(--border); }
+  .appt-table th {
+    padding: 12px 16px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted);
+    text-align: left; white-space: nowrap;
+  }
+  .appt-table th.sortable { cursor: pointer; user-select: none; }
+  .appt-table th.sortable:hover { color: var(--indigo); }
+  .sort-icon { font-size: 9px; margin-left: 4px; opacity: 0.5; }
+
+  .appt-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .appt-table tbody tr:last-child { border-bottom: none; }
+  .appt-table tbody tr:hover { background: #fafbff; }
+  .appt-table tbody tr.row-selected { background: var(--indigo-light); }
+
+  .appt-table td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+
+  .client-cell { display: flex; align-items: center; gap: 10px; }
+  .mini-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .client-name { font-weight: 600; font-size: 13px; }
+  .client-issue { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .time-cell .date { font-weight: 600; }
+  .time-cell .time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .duration-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .badge-completed { background: var(--green-light); color: var(--green); }
+  .badge-completed::before { background: var(--green); }
+  .badge-upcoming { background: var(--indigo-light); color: var(--indigo); }
+  .badge-upcoming::before { background: var(--indigo); }
+  .badge-pending { background: var(--amber-light); color: var(--amber); }
+  .badge-pending::before { background: var(--amber); }
+  .badge-cancelled { background: var(--rose-light); color: var(--rose); }
+  .badge-cancelled::before { background: var(--rose); }
+  .badge-inprogress { background: var(--sky-light); color: var(--sky); }
+  .badge-inprogress::before { background: var(--sky); animation: blink 1.2s ease infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .session-type-tag {
+    display: inline-block;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px;
+    font-size: 11.5px; font-weight: 500; color: var(--text-muted);
+  }
+
+  .action-btns { display: flex; gap: 6px; }
+  .action-icon {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .action-icon:hover { background: var(--indigo-light); border-color: var(--indigo); }
+
+  /* Pagination */
+  .pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .page-info { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+  .page-btns { display: flex; gap: 4px; }
+  .page-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text-muted);
+  }
+  .page-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .page-btn:hover:not(.active) { border-color: var(--indigo); color: var(--indigo); }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel { display: flex; flex-direction: column; gap: 18px; }
+
+  /* ── MINI CALENDAR CARD ── */
+  .panel-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+  }
+  .panel-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-month { font-family: 'Lora', serif; font-size: 15px; font-weight: 700; }
+  .cal-nav-btn { width: 26px; height: 26px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.2s; }
+  .cal-nav-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+  .full-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .full-cal-header { font-size: 10px; color: var(--text-dim); text-align: center; font-weight: 700; padding-bottom: 5px; }
+  .full-cal-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; border-radius: 7px; cursor: pointer; font-weight: 500;
+    color: var(--text-muted); transition: all 0.15s; position: relative;
+  }
+  .full-cal-day:hover { background: var(--surface2); color: var(--text); }
+  .full-cal-day.has-appt { color: var(--text); font-weight: 700; }
+  .full-cal-day.has-appt::after { content: ''; position: absolute; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--indigo); }
+  .full-cal-day.today { background: var(--indigo); color: #fff; font-weight: 700; }
+  .full-cal-day.today::after { background: #fff; }
+  .full-cal-day.selected { background: var(--indigo-light); color: var(--indigo); border: 1.5px solid var(--indigo); }
+  .full-cal-day.other-month { color: var(--text-dim); font-weight: 400; }
+
+  /* ── TODAY SCHEDULE ── */
+  .schedule-list { display: flex; flex-direction: column; gap: 10px; }
+  .schedule-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface2);
+    cursor: pointer; transition: all 0.2s; position: relative;
+    overflow: hidden;
+  }
+  .schedule-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .schedule-item:hover { border-color: var(--indigo); background: var(--indigo-light); }
+  .sched-time { font-size: 11.5px; font-weight: 700; color: var(--text-muted); min-width: 50px; }
+  .sched-mini-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .sched-info { flex: 1; min-width: 0; }
+  .sched-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sched-type { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ── UPCOMING QUICK LIST ── */
+  .upcoming-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .upcoming-item:last-child { border-bottom: none; }
+  .upcoming-date { text-align: center; min-width: 36px; }
+  .up-day { font-family: 'Lora', serif; font-size: 18px; font-weight: 700; color: var(--indigo); line-height: 1; }
+  .up-mon { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+  .upcoming-info { flex: 1; min-width: 0; }
+  .upcoming-name { font-size: 12.5px; font-weight: 600; }
+  .upcoming-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .upcoming-time { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(26,31,54,0.45);
+    backdrop-filter: blur(3px);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border-radius: 18px;
+    padding: 32px; width: 100%; max-width: 540px;
+    box-shadow: var(--shadow-lg); position: relative;
+    transform: translateY(20px); transition: transform 0.25s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--rose-light); color: var(--rose); }
+  .modal-title { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; font-weight: 500; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-control {
+    width: 100%; padding: 10px 13px;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-family: 'Inter', sans-serif;
+    font-size: 13px; color: var(--text); outline: none;
+    transition: border-color 0.2s; appearance: none;
+  }
+  .form-control:focus { border-color: var(--indigo); background: #fff; }
+  .form-control::placeholder { color: var(--text-dim); }
+  select.form-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 32px; cursor: pointer;
+  }
+  .form-footer { display: flex; gap: 10px; margin-top: 24px; }
+
+  /* ── DETAIL MODAL ── */
+  .detail-section { margin-bottom: 20px; }
+  .detail-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-dim); margin-bottom: 10px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .detail-item label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+  .detail-item value, .detail-item .val { font-size: 13.5px; font-weight: 600; color: var(--text); }
+
+  .session-history-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    background: var(--surface2); border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .session-history-item:last-child { margin-bottom: 0; }
+  .hist-num { font-family: 'Lora', serif; font-size: 14px; font-weight: 700; color: var(--text-dim); min-width: 20px; }
+  .hist-date { font-size: 12px; color: var(--text-muted); flex: 1; font-weight: 500; }
+  .hist-note { font-size: 11.5px; color: var(--text); font-style: italic; flex: 2; }
+
+  /* ── NOTE PANEL ── */
+  .notes-area {
+    width: 100%; min-height: 80px; resize: vertical;
+    padding: 10px 12px; background: var(--surface2);
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text);
+    outline: none; transition: border-color 0.2s; line-height: 1.6;
+  }
+  .notes-area:focus { border-color: var(--indigo); background: #fff; }
+
+  /* ── CLIENT DETAIL HEADER ── */
+  .client-hero {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px; background: linear-gradient(120deg, var(--indigo-light), var(--teal-light));
+    border-radius: 12px; margin-bottom: 20px;
+    border: 1px solid rgba(79,99,210,0.15);
+  }
+  .client-hero-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--indigo), var(--teal));
+    box-shadow: 0 4px 12px rgba(79,99,210,0.3);
+  }
+  .client-hero-info h2 { font-family: 'Lora', serif; font-size: 18px; font-weight: 700; }
+  .client-hero-info p { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+  .client-hero-info .tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .client-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: rgba(79,99,210,0.12); color: var(--indigo); }
+
+  /* ── RESCHEDULE ── */
+  .reschedule-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .slot-btn {
+    padding: 9px 6px; border-radius: var(--radius-sm);
+    background: var(--surface2); border: 1.5px solid var(--border);
+    text-align: center; cursor: pointer; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .slot-btn:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-light); }
+  .slot-btn.selected { border-color: var(--indigo); background: var(--indigo); color: #fff; }
+  .slot-btn.booked { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Mind<span>Bridge</span></div>
+    <div class="logo-sub">Counsellor Portal</div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item" onclick="window.location='dashboard.html'"><span class="nav-icon">⊞</span> Dashboard</div>
+    <div class="nav-item active"><span class="nav-icon">📅</span> Appointments <span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="nav-icon">👥</span> Clients</div>
+    <div class="nav-item"><span class="nav-icon">⏱</span> Sessions</div>
+    <div class="nav-label">Tools</div>
+    <div class="nav-item"><span class="nav-icon">📝</span> Assessments</div>
+    <div class="nav-item"><span class="nav-icon">📊</span> Results</div>
+    <div class="nav-item"><span class="nav-icon">📚</span> Resources</div>
+    <div class="nav-item"><span class="nav-icon">🎯</span> Goals</div>
+    <div class="nav-item"><span class="nav-icon">💬</span> Messages <span class="nav-badge-blue">7</span></div>
+    <div class="nav-label">Reports</div>
+    <div class="nav-item"><span class="nav-icon">📈</span> Analytics</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span> Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="counsellor-info">
+      <div class="avatar">SA</div>
+      <div>
+        <div class="c-name">Dr. Sarah Ahmed</div>
+        <div class="c-status">Online</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>📅 Appointments</h1>
+      <p>Monday, 23 February 2026 · 3 sessions today · 28 upcoming</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="openModal('import-modal')">📥 Import</button>
+      <button class="btn btn-ghost">📤 Export</button>
+      <button class="btn btn-primary" onclick="openModal('new-appt-modal')">＋ New Appointment</button>
+    </div>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="strip-stat active-filter">
+      <div class="strip-val" style="color:var(--indigo);">142</div>
+      <div class="strip-label">All Time</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-val" style="color:var(--sky);">3</div>
+      <div class="strip-label">Today</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-val" style="color:var(--amber);">28</div>
+      <div class="strip-label">Upcoming</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-val" style="color:var(--green);">98</div>
+      <div class="strip-label">Completed</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-val" style="color:var(--rose);">16</div>
+      <div class="strip-label">Cancelled</div>
+    </div>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div class="page-body">
+
+    <!-- FILTERS -->
+    <div class="filters-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search client, session type…" />
+      </div>
+      <select class="filter-select">
+        <option>All Status</option>
+        <option>Upcoming</option>
+        <option>Completed</option>
+        <option>Pending</option>
+        <option>Cancelled</option>
+        <option>In Progress</option>
+      </select>
+      <select class="filter-select">
+        <option>All Session Types</option>
+        <option>Individual</option>
+        <option>Group</option>
+        <option>Online</option>
+        <option>Walk-in</option>
+      </select>
+      <select class="filter-select">
+        <option>All Time</option>
+        <option>Today</option>
+        <option>This Week</option>
+        <option>This Month</option>
+        <option>Custom Range</option>
+      </select>
+      <select class="filter-select">
+        <option>All Clients</option>
+        <option>Riya Kapoor</option>
+        <option>Arjun Mehta</option>
+        <option>Priya Sharma</option>
+        <option>Neel Kumar</option>
+        <option>Sneha Patel</option>
+      </select>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost btn-sm">🔄 Reset</button>
+        <div class="view-toggle">
+          <button class="view-btn active">☰</button>
+          <button class="view-btn">⊞</button>
+          <button class="view-btn">📅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="appointments-layout">
+
+      <!-- APPOINTMENTS TABLE -->
+      <div>
+        <div class="card">
+          <table class="appt-table">
+            <thead>
+              <tr>
+                <th style="width:30px;padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></th>
+                <th class="sortable">Client ▾</th>
+                <th class="sortable">Date &amp; Time <span class="sort-icon">↕</span></th>
+                <th>Duration</th>
+                <th class="sortable">Type <span class="sort-icon">↕</span></th>
+                <th class="sortable">Status <span class="sort-icon">↕</span></th>
+                <th>Session #</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <!-- TODAY ROWS -->
+              <tr style="background:#fff8f0;">
+                <td colspan="8" style="padding:6px 16px;font-size:10.5px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);">📌 Today — 23 Feb 2026</td>
+              </tr>
+
+              <tr class="row-selected" onclick="openModal('detail-modal')">
+                <td style="padding-left:16px;"><input type="checkbox" checked style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:#eef0fd;color:var(--indigo);">RK</div>
+                    <div><div class="client-name">Riya Kapoor</div><div class="client-issue">Anxiety & Depression</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Mon, 23 Feb</div><div class="time">2:00 PM – 2:50 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">💻 Online</span></td>
+                <td><span class="badge badge-inprogress">In Progress</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#18</td>
+                <td>
+                  <div class="action-btns">
+                    <div class="action-icon" title="Join Session">▶</div>
+                    <div class="action-icon" title="Notes">📋</div>
+                    <div class="action-icon" title="More">⋯</div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr onclick="openModal('detail-modal')">
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--sky-light);color:var(--sky);">AM</div>
+                    <div><div class="client-name">Arjun Mehta</div><div class="client-issue">Academic Stress</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Mon, 23 Feb</div><div class="time">3:30 PM – 4:20 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">🏢 In-person</span></td>
+                <td><span class="badge badge-upcoming">Upcoming</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#15</td>
+                <td>
+                  <div class="action-btns">
+                    <div class="action-icon" title="Prepare">📝</div>
+                    <div class="action-icon" title="Reschedule" onclick="event.stopPropagation();openModal('reschedule-modal')">📆</div>
+                    <div class="action-icon" title="Cancel" onclick="event.stopPropagation();">✕</div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr onclick="openModal('detail-modal')">
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--amber-light);color:var(--amber);">PS</div>
+                    <div><div class="client-name">Priya Sharma</div><div class="client-issue">Career Counselling</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Mon, 23 Feb</div><div class="time">5:00 PM – 5:50 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">💻 Online</span></td>
+                <td><span class="badge badge-upcoming">Upcoming</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#12</td>
+                <td>
+                  <div class="action-btns">
+                    <div class="action-icon">📝</div>
+                    <div class="action-icon" onclick="event.stopPropagation();openModal('reschedule-modal')">📆</div>
+                    <div class="action-icon">✕</div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- UPCOMING -->
+              <tr style="background:#f5f6fa;">
+                <td colspan="8" style="padding:6px 16px;font-size:10.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);">📋 Upcoming</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--violet-light);color:var(--violet);">NK</div>
+                    <div><div class="client-name">Neel Kumar</div><div class="client-issue">Grief Counselling</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Tue, 24 Feb</div><div class="time">10:00 AM – 11:00 AM</div></div></td>
+                <td><div class="duration-pill">⏱ 60 min</div></td>
+                <td><span class="session-type-tag">🏢 In-person</span></td>
+                <td><span class="badge badge-upcoming">Upcoming</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#10</td>
+                <td><div class="action-btns"><div class="action-icon">📝</div><div class="action-icon" onclick="openModal('reschedule-modal')">📆</div><div class="action-icon">✕</div></div></td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--teal-light);color:var(--teal);">SJ</div>
+                    <div><div class="client-name">Sara Joshi</div><div class="client-issue">Relationship Issues</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Wed, 25 Feb</div><div class="time">2:00 PM – 2:50 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">💻 Online</span></td>
+                <td><span class="badge badge-pending">Pending</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#5</td>
+                <td><div class="action-btns"><div class="action-icon">✅</div><div class="action-icon">📆</div><div class="action-icon">✕</div></div></td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--rose-light);color:var(--rose);">RD</div>
+                    <div><div class="client-name">Rohan Das</div><div class="client-issue">Substance Recovery</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Thu, 26 Feb</div><div class="time">11:00 AM – 12:00 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 60 min</div></td>
+                <td><span class="session-type-tag">🏢 In-person</span></td>
+                <td><span class="badge badge-upcoming">Upcoming</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#8</td>
+                <td><div class="action-btns"><div class="action-icon">📝</div><div class="action-icon">📆</div><div class="action-icon">✕</div></div></td>
+              </tr>
+
+              <!-- COMPLETED -->
+              <tr style="background:#f5f6fa;">
+                <td colspan="8" style="padding:6px 16px;font-size:10.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);">✅ Recently Completed</td>
+              </tr>
+
+              <tr style="opacity:0.75;">
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:#eef0fd;color:var(--indigo);">RK</div>
+                    <div><div class="client-name">Riya Kapoor</div><div class="client-issue">Anxiety & Depression</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Fri, 21 Feb</div><div class="time">2:00 PM – 2:50 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">💻 Online</span></td>
+                <td><span class="badge badge-completed">Completed</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#17</td>
+                <td><div class="action-btns"><div class="action-icon">📋</div><div class="action-icon">📄</div></div></td>
+              </tr>
+
+              <tr style="opacity:0.75;">
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--sky-light);color:var(--sky);">AM</div>
+                    <div><div class="client-name">Arjun Mehta</div><div class="client-issue">Academic Stress</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Thu, 20 Feb</div><div class="time">3:30 PM – 4:20 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">🏢 In-person</span></td>
+                <td><span class="badge badge-completed">Completed</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#14</td>
+                <td><div class="action-btns"><div class="action-icon">📋</div><div class="action-icon">📄</div></div></td>
+              </tr>
+
+              <tr style="opacity:0.6;">
+                <td style="padding-left:16px;"><input type="checkbox" style="width:14px;height:14px;accent-color:var(--indigo);cursor:pointer;"></td>
+                <td>
+                  <div class="client-cell">
+                    <div class="mini-avatar" style="background:var(--rose-light);color:var(--rose);">SP</div>
+                    <div><div class="client-name">Sneha Patel</div><div class="client-issue">Relationship Issues</div></div>
+                  </div>
+                </td>
+                <td><div class="time-cell"><div class="date">Wed, 18 Feb</div><div class="time">1:00 PM – 1:50 PM</div></div></td>
+                <td><div class="duration-pill">⏱ 50 min</div></td>
+                <td><span class="session-type-tag">💻 Online</span></td>
+                <td><span class="badge badge-cancelled">Cancelled</span></td>
+                <td style="font-weight:700;color:var(--indigo);">#8</td>
+                <td><div class="action-btns"><div class="action-icon">🔁</div><div class="action-icon">📋</div></div></td>
+              </tr>
+
+            </tbody>
+          </table>
+
+          <!-- Pagination -->
+          <div class="pagination">
+            <div class="page-info">Showing 1–10 of 142 appointments</div>
+            <div class="page-btns">
+              <div class="page-btn">‹</div>
+              <div class="page-btn active">1</div>
+              <div class="page-btn">2</div>
+              <div class="page-btn">3</div>
+              <div class="page-btn">…</div>
+              <div class="page-btn">15</div>
+              <div class="page-btn">›</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+
+        <!-- CALENDAR -->
+        <div class="panel-card">
+          <div class="cal-nav">
+            <div class="cal-month">February 2026</div>
+            <div style="display:flex;gap:6px;">
+              <div class="cal-nav-btn">‹</div>
+              <div class="cal-nav-btn">›</div>
+            </div>
+          </div>
+          <div class="full-cal">
+            <div class="full-cal-header">Su</div><div class="full-cal-header">Mo</div>
+            <div class="full-cal-header">Tu</div><div class="full-cal-header">We</div>
+            <div class="full-cal-header">Th</div><div class="full-cal-header">Fr</div><div class="full-cal-header">Sa</div>
+            <div class="full-cal-day other-month"></div><div class="full-cal-day other-month"></div>
+            <div class="full-cal-day other-month"></div><div class="full-cal-day other-month"></div>
+            <div class="full-cal-day other-month"></div><div class="full-cal-day other-month"></div>
+            <div class="full-cal-day other-month">1</div>
+            <div class="full-cal-day">2</div><div class="full-cal-day has-appt">3</div>
+            <div class="full-cal-day has-appt">4</div><div class="full-cal-day">5</div>
+            <div class="full-cal-day has-appt">6</div><div class="full-cal-day has-appt">7</div><div class="full-cal-day">8</div>
+            <div class="full-cal-day">9</div><div class="full-cal-day has-appt">10</div>
+            <div class="full-cal-day has-appt">11</div><div class="full-cal-day has-appt">12</div>
+            <div class="full-cal-day">13</div><div class="full-cal-day has-appt">14</div><div class="full-cal-day">15</div>
+            <div class="full-cal-day">16</div><div class="full-cal-day has-appt">17</div>
+            <div class="full-cal-day has-appt">18</div><div class="full-cal-day">19</div>
+            <div class="full-cal-day has-appt">20</div><div class="full-cal-day has-appt">21</div><div class="full-cal-day">22</div>
+            <div class="full-cal-day has-appt selected">22</div><div class="full-cal-day today">23</div>
+            <div class="full-cal-day has-appt">24</div><div class="full-cal-day has-appt">25</div>
+            <div class="full-cal-day">26</div><div class="full-cal-day">27</div><div class="full-cal-day">28</div>
+          </div>
+        </div>
+
+        <!-- TODAY'S SCHEDULE -->
+        <div class="panel-card">
+          <div class="panel-title">Today's Schedule</div>
+          <div class="schedule-list">
+            <div class="schedule-item" style="border-left-color:var(--indigo);background:var(--indigo-light);">
+              <div class="sched-time">2:00 PM</div>
+              <div class="sched-mini-avatar" style="background:#eef0fd;color:var(--indigo);">RK</div>
+              <div class="sched-info">
+                <div class="sched-name">Riya Kapoor</div>
+                <div class="sched-type">Anxiety · 50 min · Online</div>
+              </div>
+              <span class="badge badge-inprogress" style="font-size:10px;">Now</span>
+            </div>
+            <div class="schedule-item" style="border-left-color:var(--sky);">
+              <div class="sched-time">3:30 PM</div>
+              <div class="sched-mini-avatar" style="background:var(--sky-light);color:var(--sky);">AM</div>
+              <div class="sched-info">
+                <div class="sched-name">Arjun Mehta</div>
+                <div class="sched-type">Stress · 50 min · In-person</div>
+              </div>
+            </div>
+            <div class="schedule-item" style="border-left-color:var(--amber);">
+              <div class="sched-time">5:00 PM</div>
+              <div class="sched-mini-avatar" style="background:var(--amber-light);color:var(--amber);">PS</div>
+              <div class="sched-info">
+                <div class="sched-name">Priya Sharma</div>
+                <div class="sched-type">Career · 50 min · Online</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPCOMING APPOINTMENTS -->
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div class="panel-title" style="margin:0;">Upcoming</div>
+            <div style="font-size:12px;color:var(--indigo);font-weight:600;cursor:pointer;">View All →</div>
+          </div>
+          <div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="up-day">24</div><div class="up-mon">Feb</div></div>
+              <div class="upcoming-info">
+                <div class="upcoming-name">Neel Kumar</div>
+                <div class="upcoming-meta">Grief Counselling · In-person</div>
+              </div>
+              <div class="upcoming-time">10:00 AM</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="up-day">25</div><div class="up-mon">Feb</div></div>
+              <div class="upcoming-info">
+                <div class="upcoming-name">Sara Joshi</div>
+                <div class="upcoming-meta">Relationship · Online</div>
+              </div>
+              <div class="upcoming-time">2:00 PM</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="up-day">26</div><div class="up-mon">Feb</div></div>
+              <div class="upcoming-info">
+                <div class="upcoming-name">Rohan Das</div>
+                <div class="upcoming-meta">Recovery · In-person</div>
+              </div>
+              <div class="upcoming-time">11:00 AM</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="up-day">27</div><div class="up-mon">Feb</div></div>
+              <div class="upcoming-info">
+                <div class="upcoming-name">Ananya Singh</div>
+                <div class="upcoming-meta">Depression · Online</div>
+              </div>
+              <div class="upcoming-time">3:00 PM</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end right panel -->
+
+    </div><!-- end layout -->
+
+  </div><!-- end page body -->
+
+</main>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- NEW APPOINTMENT MODAL -->
+<div class="modal-overlay" id="new-appt-modal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('new-appt-modal')">✕</div>
+    <div class="modal-title">＋ New Appointment</div>
+    <div class="modal-sub">Schedule a new session for a client</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Client</label>
+        <select class="form-control">
+          <option value="">Select client…</option>
+          <option>Riya Kapoor</option>
+          <option>Arjun Mehta</option>
+          <option>Priya Sharma</option>
+          <option>Neel Kumar</option>
+          <option>Sneha Patel</option>
+          <option>+ Add New Client</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Session Type</label>
+        <select class="form-control">
+          <option>Individual Therapy</option>
+          <option>Group Session</option>
+          <option>Career Counselling</option>
+          <option>Grief Support</option>
+          <option>Academic Stress</option>
+          <option>Follow-up</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" value="2026-02-25">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time</label>
+        <input type="time" class="form-control" value="14:00">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <select class="form-control">
+          <option>30 minutes</option>
+          <option selected>50 minutes</option>
+          <option>60 minutes</option>
+          <option>90 minutes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mode</label>
+        <select class="form-control">
+          <option>Online (Video)</option>
+          <option>In-person</option>
+          <option>Phone</option>
+          <option>Walk-in</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Recurrence</label>
+      <select class="form-control">
+        <option>No repeat (one-time)</option>
+        <option>Weekly</option>
+        <option>Bi-weekly</option>
+        <option>Monthly</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Pre-session Notes</label>
+      <textarea class="notes-area" placeholder="Add any preparation notes or context for this session…"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Send Reminder To Client</label>
+      <select class="form-control">
+        <option>24 hours before</option>
+        <option>1 hour before</option>
+        <option>Both</option>
+        <option>No reminder</option>
+      </select>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal('new-appt-modal')" style="flex:1;justify-content:center;">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center;">✅ Confirm Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPOINTMENT DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-close" onclick="closeModal('detail-modal')">✕</div>
+
+    <div class="client-hero">
+      <div class="client-hero-avatar">RK</div>
+      <div class="client-hero-info">
+        <h2>Riya Kapoor</h2>
+        <p>Female · 24 yrs · Student · Delhi</p>
+        <div class="tags">
+          <span class="client-tag">Anxiety</span>
+          <span class="client-tag">Depression</span>
+          <span class="client-tag">PHQ-9: 18/27</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Session Details</div>
+      <div class="detail-grid">
+        <div class="detail-item"><label>Date &amp; Time</label><div class="val">Mon, 23 Feb · 2:00 PM</div></div>
+        <div class="detail-item"><label>Duration</label><div class="val">50 minutes</div></div>
+        <div class="detail-item"><label>Session #</label><div class="val">#18 of 20 planned</div></div>
+        <div class="detail-item"><label>Mode</label><div class="val">💻 Online</div></div>
+        <div class="detail-item"><label>Status</label><div class="val"><span class="badge badge-inprogress">In Progress</span></div></div>
+        <div class="detail-item"><label>Type</label><div class="val">Individual Therapy</div></div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Session History (Last 3)</div>
+      <div class="session-history-item">
+        <div class="hist-num">#17</div>
+        <div class="hist-date">Fri, 21 Feb</div>
+        <div class="hist-note">"Discussed coping strategies, PHQ-9 score dropped to 18"</div>
+        <span class="badge badge-completed" style="font-size:10px;">Done</span>
+      </div>
+      <div class="session-history-item">
+        <div class="hist-num">#16</div>
+        <div class="hist-date">Mon, 17 Feb</div>
+        <div class="hist-note">"Reviewed breathing exercises, improved sleep pattern"</div>
+        <span class="badge badge-completed" style="font-size:10px;">Done</span>
+      </div>
+      <div class="session-history-item">
+        <div class="hist-num">#15</div>
+        <div class="hist-date">Fri, 14 Feb</div>
+        <div class="hist-note">"Identified triggers, assigned journalling homework"</div>
+        <span class="badge badge-completed" style="font-size:10px;">Done</span>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Session Notes</div>
+      <textarea class="notes-area" placeholder="Add your session notes here…">Client reports improved sleep (6 hrs avg). Still experiencing anxiety before presentations. PHQ-9 steady at 18. Plan: introduce progressive muscle relaxation next session.</textarea>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="openModal('reschedule-modal');closeModal('detail-modal')" style="flex:1;justify-content:center;">📆 Reschedule</button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('detail-modal')">📋 Full Profile</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center;">▶ Join Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESCHEDULE MODAL -->
+<div class="modal-overlay" id="reschedule-modal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-close" onclick="closeModal('reschedule-modal')">✕</div>
+    <div class="modal-title">📆 Reschedule Appointment</div>
+    <div class="modal-sub">Riya Kapoor · Session #18 · Currently Mon 23 Feb, 2:00 PM</div>
+
+    <div class="form-group">
+      <label class="form-label">New Date</label>
+      <input type="date" class="form-control" value="2026-02-25">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Available Slots</label>
+      <div class="reschedule-slots">
+        <div class="slot-btn">9:00 AM</div>
+        <div class="slot-btn booked">10:00 AM</div>
+        <div class="slot-btn">11:00 AM</div>
+        <div class="slot-btn selected">2:00 PM</div>
+        <div class="slot-btn">3:00 PM</div>
+        <div class="slot-btn booked">4:00 PM</div>
+        <div class="slot-btn">5:00 PM</div>
+        <div class="slot-btn">5:30 PM</div>
+        <div class="slot-btn booked">6:00 PM</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Reason for Reschedule</label>
+      <select class="form-control">
+        <option>Client Request</option>
+        <option>Counsellor Unavailable</option>
+        <option>Emergency</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notify Client</label>
+      <select class="form-control">
+        <option>Yes — SMS + Email</option>
+        <option>Yes — Email only</option>
+        <option>Yes — SMS only</option>
+        <option>No notification</option>
+      </select>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal('reschedule-modal')" style="flex:1;justify-content:center;">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center;">✅ Confirm Reschedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  // close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target === el) el.classList.remove('open');
+    });
+  });
+  // slot selection
+  document.querySelectorAll('.slot-btn:not(.booked)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+  // mood chip
+  document.querySelectorAll('.mood-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>
